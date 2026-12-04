@@ -48,7 +48,14 @@ module VestalVersions
 			# creation. Incremental changes are reset when the record is saved because they represent
 			# a subset of the dirty attribute changes, which are reset upon save.
 			def incremental_version_changes
-				changes.slice(*versioned_columns)
+				dirty_changes_being_saved.slice(*versioned_columns)
+			end
+
+			# This runs in after_update. Rails 5.1 deprecates reading +changes+ there and 5.2 returns
+			# {} (the save has been applied by then); the changes just saved are +saved_changes+,
+			# which Rails 5.0 doesn't have.
+			def dirty_changes_being_saved
+				respond_to?(:saved_changes) ? saved_changes : changes
 			end
 
 			# Simply resets the cumulative changes after version creation.
